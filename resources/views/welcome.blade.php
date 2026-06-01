@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ömer Bahçe - Dijital Oyun Mağazası</title>
+    <title>Dijital Oyun Mağazası - Güvenli Alışveriş</title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 </head>
 <body class="bg-slate-900 text-slate-100 min-h-screen font-sans">
@@ -11,7 +11,23 @@
     <header class="bg-slate-800 border-b border-slate-700 sticky top-0 z-50 shadow-md">
         <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
             <h1 class="text-xl font-bold tracking-wider text-amber-500">🎮 DİJİTAL OYUN MAĞAZASI</h1>
-            <div class="text-sm text-slate-400 font-medium">Öğrenci: Ömer Bahçe</div>
+            
+            <!-- Dynamic Authentication & Student Info Bar -->
+            <div class="flex items-center gap-6">
+                @if (Route::has('login'))
+                    <div class="flex items-center gap-4 text-sm font-medium">
+                        @auth
+                            <a href="{{ url('/dashboard') }}" class="text-amber-500 hover:text-amber-400 font-semibold transition-colors">Kullanıcı Paneli</a>
+                        @else
+                            <a href="{{ route('login') }}" class="text-slate-300 hover:text-amber-500 transition-colors">Giriş Yap</a>
+                            @if (Route::has('register'))
+                                <a href="{{ route('register') }}" class="bg-amber-500 hover:bg-amber-600 text-slate-950 px-3 py-1.5 rounded-lg font-bold transition-colors shadow-sm">Kayıt Ol</a>
+                            @endif
+                        @endauth
+                    </div>
+                @endif
+                <div class="text-sm text-slate-400 font-medium border-l border-slate-700 pl-4 hidden sm:block">Öğrenci: Ömer Bahçe</div>
+            </div>
         </div>
     </header>
 
@@ -72,7 +88,7 @@
 
     <footer class="bg-slate-950 text-slate-500 text-xs text-center py-6 border-t border-slate-800 mt-20">
         <p>&copy; 2026 Ömer Bahçe. Tüm Hakları Saklıdır. Laravel Proje Ödevi.</p>
-    </footer>
+    </footer >
 
 </body>
 </html>
