@@ -55,41 +55,53 @@ class CartController extends Controller
         return redirect()->back()->with('success', 'Ürün sepetten kaldırıldı!');
     }
     // Alışverişi Tamamla (Sipariş Oluştur)
-public function checkout(Request $request)
-{
-    // Giriş kontrolü: Satın almak için üye girişi şart!
-    if (!auth()->check()) {
-        return redirect()->route('login')->with('error', 'Sipariş vermek için lütfen önce giriş yapın.');
-    }
-
-    $cart = session()->get('cart', []);
-    if (empty($cart)) {
-        return redirect()->back()->with('error', 'Sepetiniz boş olduğu için işlem yapılamadı.');
-    }
-
-    $userId = auth()->id();
-
-    // Sepetteki her ürünü sipariş olarak kaydet ve rastgele dijital kod üret
-    foreach ($cart as $id => $item) {
-        for ($i = 0; $i < $item['quantity']; $i++) {
-            
-            // Gerçekçi bir oyun key'i üretiyoruz (Örn: XXXXX-XXXXX-XXXXX)
-            $generatedCode = strtoupper(substr(md5(uniqid(rand(), true)), 0, 5)) . '-' .
-                             strtoupper(substr(md5(uniqid(rand(), true)), 0, 5)) . '-' .
-                             strtoupper(substr(md5(uniqid(rand(), true)), 0, 5));
-
-            Order::create([
-                'user_id' => $userId,
-                'product_name' => $item['name'],
-                'price' => $item['price'],
-                'code' => $generatedCode
-            ]);
+    public function checkout()
+    {
+        // 1. Sepet boş mu kontrol et
+        $cart = session()->get('cart', []);
+        if (empty($cart)) {
+            return redirect()->route('cart.index')->with('error', 'Sepetiniz boş olduğu için sipariş oluşturulamadı.');
         }
+
+        // 2. Giriş yapılmış mı kontrol et (Sipariş için kullanıcı şart)
+        if (!auth()->check()) {
+            return redirect()->route('login')->with('error', 'Sipariş vermek için lütfen önce giriş yapın.');
+        }
+
+        // 3. Toplam tutarı hesapla
+        $totalPrice = 0;
+        foreach ($cart as $item) {
+            $totalPrice += $item['price'] * $item['quantity'];
+        }
+
+        // 4. Ana Sipariş Kaydını Oluştur (Orders Tablosu)
+        $order = \App\Models\Order::create([
+            'user_id' => auth()->id(),
+            'total_price' => $totalPrice,
+            'status' => 'Pending', // İlk aşamada onay bekliyor
+        ]);
+
+        // 5. Sepetteki Ürünleri Tek Tek Sipariş Detayına Ekle ve Stok Düş
+        foreach ($cart as $id => $item) {
+            // Sipariş detay tablosuna yaz
+            \App\Models\OrderItem::create([
+                'order_id' => $order->id,
+                'product_id' => $id,
+                'quantity' => $item['quantity'],
+                'price' => $item['price'],
+            ]);
+
+            // Ürünün stok adedini canlı olarak düşür
+            $product = \App\Models\Product::find($id);
+            if ($product) {
+                $product->stock = max(0, $product->stock - $item['quantity']);
+                $product->save();
+            }
+        }
+
+        // 6. Sepeti tamamen temizle ve müşteriyi sevinçle ana sayfaya fırlat
+        session()->forget('cart');
+
+        return redirect()->route('home')->with('success', 'Siparişiniz başarıyla alındı! Kodlarınız kısa süre içinde teslim edilecektir.');
     }
-
-    // Satın alma bitince sepeti tertemiz temizle
-    session()->forget('cart');
-
-    return redirect()->route('dashboard')->with('success', 'Alışverişiniz başarıyla tamamlandı! Dijital kodlarınızı aşağıda görebilirsiniz.');
-}
 }

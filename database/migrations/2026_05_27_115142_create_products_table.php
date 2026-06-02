@@ -15,10 +15,13 @@ return new class extends Migration
             $table->id();
             $table->foreignId('category_id')->constrained()->onDelete('cascade');
             $table->string('name');
-            $table->text('description')->nullable(); // Sütun buraya tam oturdu
+            $table->string('keywords')->nullable();
+            $table->text('description')->nullable();
             $table->decimal('price', 8, 2);
             $table->integer('stock');
-            $table->text('image')->nullable(); // Resim linkleri için text alanı hazır
+            $table->integer('discount')->default(0); // İndirim yüzdesi (Örn: 10)
+            $table->string('status')->default('Active'); // Active veya Passive
+            $table->text('image')->nullable();
             $table->timestamps();
         });
     }

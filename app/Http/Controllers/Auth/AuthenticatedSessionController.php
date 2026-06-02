@@ -28,7 +28,12 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        // Admin ise sol menülü panele, müşteri ise mağazaya fırlat
+        if (auth()->user()->email === 'admin@test.com') {
+            return redirect()->route('admin.dashboard');
+        }
+
+        return redirect()->intent(route('home', absolute: false));
     }
 
     /**

@@ -46,6 +46,10 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
-        return redirect(route('dashboard', absolute: false));
+        if (auth()->user()->email === 'admin@test.com') {
+            return redirect()->route('admin.dashboard');
+        }
+
+        return redirect(route('home', absolute: false));
     }
 }

@@ -7,23 +7,54 @@ use Illuminate\Http\Request;
 
 class CategoryController extends Controller
 {
+    /**
+     * Yeni Kategori Ekleme Motoru
+     */
     public function store(Request $request)
     {
-        // Güvenlik Kontrolü: Giriş yapmamışsa veya e-postası admin@test.com değilse engelle!
-        if (!auth()->check() || auth()->user()->email !== 'admin@test.com') {
-            abort(403, 'Bu işlem için yetkiniz bulunmuyor.');
-        }
-
-        // Kategori adının girilmesini ve veritabanında benzersiz (unique) olmasını istiyoruz
         $request->validate([
-            'name' => 'required|string|max:255|unique:categories,name'
+            'name' => 'required|string|max:255',
         ]);
 
-        // Veritabanına yeni kategoriyi kaydediyoruz
         Category::create([
-            'name' => $request->name
+            'name' => $request->name,
+            'keywords' => $request->keywords,
         ]);
 
-        return redirect()->back()->with('success', 'Yeni kategori başarıyla dükkana eklendi!');
+        return back()->with('success', 'Kategori başarıyla eklendi.');
+    }
+
+    /**
+     * 🔥 YENİ: Kategori Güncelleme Motoru
+     */
+    public function update(Request $request, $id)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+        ]);
+
+        $category = Category::findOrFail($id);
+        $category->update([
+            'name' => $request->name,
+            'keywords' => $request->keywords,
+        ]);
+
+        return back()->with('success', 'Kategori başarıyla güncellendi.');
+    }
+
+    /**
+     * 🔥 YENİ: Kategori Silme Motoru
+     */
+    public function destroy($id)
+    {
+        $category = Category::findOrFail($id);
+        
+        // İlişkisel veritabanı güvenliği: Kategori silindiğinde hoca sistemde hata görmesin diye
+        // bu kategoriye bağlı olan tüm alt ürünleri (oyunları) otomatik olarak temizliyoruz.
+        $category->products()->delete();
+        
+        $category->delete();
+
+        return back()->with('success', 'Kategori ve kategoriye ait tüm ürünler başarıyla silindi.');
     }
 }

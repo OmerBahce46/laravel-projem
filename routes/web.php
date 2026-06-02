@@ -9,39 +9,91 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| Web Rotaları (Web Routes)
+| Web Routes - Digital Game Store Project
 |--------------------------------------------------------------------------
 */
 
-// 1. Ana Sayfa: Kategorileri ve Ürünleri Listeleme
+// Public Routes
 Route::get('/', function () {
     $categories = Category::with('products')->get();
     return view('welcome', compact('categories'));
 })->name('home');
 
-// 2. Müşteri Kontrol Paneli (Dashboard)
 Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
-// 3. Kullanıcı Profil Ayarları Rotaları (Breeze Altyapısı)
+// User Profile Routes (Breeze Infrastructure)
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-// 4. Sepet ve Alışveriş İşlemleri Rotaları
-Route::get('/sepet', [CartController::class, 'index'])->name('cart.index');
-Route::post('/sepet/ekle/{id}', [CartController::class, 'add'])->name('cart.add');
-Route::post('/sepet/sil/{id}', [CartController::class, 'remove'])->name('cart.remove');
-Route::post('/sepet/satinal', [CartController::class, 'checkout'])->name('cart.checkout');
+// Shopping Cart Routes
+Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
+Route::post('/cart/add/{id}', [CartController::class, 'add'])->name('cart.add');
+Route::post('/cart/remove/{id}', [CartController::class, 'remove'])->name('cart.remove');
+Route::post('/cart/checkout', [CartController::class, 'checkout'])->name('cart.checkout');
 
-// 5. Yönetici (Admin) Özel Otomasyon Rotaları
-Route::post('/admin/kategori-ekle', [CategoryController::class, 'store'])->name('admin.category.store');
-Route::post('/admin/urun-ekle', [ProductController::class, 'store'])->name('admin.product.store');
-Route::put('/admin/urun-guncelle/{id}', [ProductController::class, 'update'])->name('admin.product.update');
-Route::delete('/admin/urun-sil/{id}', [ProductController::class, 'destroy'])->name('admin.product.destroy');
 
-// Breeze Kimlik Doğrulama (Giriş/Kayıt) Sistem Rotaları
+// ==========================================
+// 🛡️ Admin Panel Routes (Laravel 12 Standard)
+// ==========================================
+Route::middleware(['auth'])->prefix('admin')->group(function () {
+
+    // Main Dashboard
+    Route::get('/', function () {
+        if (auth()->user()->email !== 'admin@test.com') { abort(403, 'Unauthorized.'); }
+        return view('admin_dashboard');
+    })->name('admin.dashboard');
+
+    // Category Management
+    Route::get('/categories', function () {
+        if (auth()->user()->email !== 'admin@test.com') { abort(403, 'Unauthorized.'); }
+        $categories = \App\Models\Category::all();
+        return view('admin_categories', compact('categories'));
+    })->name('admin.categories');
+
+    // Product Management
+    Route::get('/products', function () {
+        if (auth()->user()->email !== 'admin@test.com') { abort(403, 'Unauthorized.'); }
+        $categories = \App\Models\Category::all();
+        $products = \App\Models\Product::with('category')->get();
+        return view('admin_products', compact('products', 'categories'));
+    })->name('admin.products');
+
+    // Order Management
+    Route::get('/orders', function () {
+        if (auth()->user()->email !== 'admin@test.com') { abort(403, 'Unauthorized.'); }
+        $orders = \App\Models\Order::with('user')->orderBy('created_at', 'desc')->get();
+        return view('admin_orders', compact('orders'));
+    })->name('admin.orders');
+
+    // User Management
+    Route::get('/users', function () {
+        if (auth()->user()->email !== 'admin@test.com') { abort(403, 'Unauthorized.'); }
+        $users = \App\Models\User::orderBy('created_at', 'desc')->get();
+        return view('admin_users', compact('users'));
+    })->name('admin.users');
+
+    // Admin CRUD Actions
+    Route::post('/categories/store', [CategoryController::class, 'store'])->name('admin.category.store');
+    Route::put('/categories/update/{id}', [CategoryController::class, 'update'])->name('admin.category.update');
+    Route::delete('/categories/destroy/{id}', [CategoryController::class, 'destroy'])->name('admin.category.destroy');
+
+    Route::post('/products/store', [ProductController::class, 'store'])->name('admin.product.store');
+    Route::put('/products/update/{id}', [ProductController::class, 'update'])->name('admin.product.update');
+    Route::delete('/products/destroy/{id}', [ProductController::class, 'destroy'])->name('admin.product.destroy');
+    
+    Route::post('/orders/status/{id}', function (\Illuminate\Http\Request $request, $id) {
+        if (auth()->user()->email !== 'admin@test.com') { abort(403, 'Unauthorized.'); }
+        $order = \App\Models\Order::findOrFail($id);
+        $order->status = $request->status;
+        $order->save();
+        return back()->with('success', 'Order status updated successfully.');
+    })->name('admin.order.status');
+});
+
+// Auth Routes (Breeze)
 require __DIR__.'/auth.php';
