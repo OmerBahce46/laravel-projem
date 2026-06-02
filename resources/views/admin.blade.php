@@ -15,7 +15,7 @@
                 <h1 class="font-black text-amber-500 tracking-wider text-sm uppercase">Admin Panel</h1>
             </div>
 
-            <!-- Navigation Links -->
+            
             <nav class="p-4 space-y-2">
                 <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all {{ request()->routeIs('admin.dashboard') ? 'bg-amber-500 text-slate-950' : 'text-slate-300 hover:bg-slate-700/50 hover:text-white' }}">
                     <span>📊</span> Dashboard

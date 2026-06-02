@@ -15,7 +15,7 @@
             </a>
 
             <nav class="flex items-center gap-3 md:gap-6">
-                <!-- 🛒 Shopping Cart Button -->
+                
                 <a href="{{ route('cart.index') }}" class="bg-slate-900 hover:bg-slate-950 text-slate-200 px-4 py-2 rounded-xl text-sm font-semibold border border-slate-700 flex items-center gap-2 transition-all relative">
                     <span>🛒 My Cart</span>
                     <span class="bg-amber-500 text-slate-950 text-xs font-bold px-2 py-0.5 rounded-full">
@@ -75,7 +75,7 @@
 
         @foreach($categories as $category)
             <div class="mb-16">
-                <!-- Category Header Area -->
+                
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-6 border-b border-slate-800 pb-4">
                     <div>
                         <div class="flex items-center gap-3">
@@ -86,7 +86,7 @@
                             </span>
                         </div>
                         
-                        <!-- Category Tags (Keywords) List -->
+                        
                         @if($category->keywords)
                             <div class="flex flex-wrap gap-1.5 mt-2 pl-5">
                                 @foreach(explode(',', $category->keywords) as $tag)

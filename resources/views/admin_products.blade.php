@@ -9,7 +9,7 @@
             </div>
         @endif
 
-        <!-- ➕ CREATE NEW PRODUCT FORM -->
+        
         <div class="bg-slate-800 border border-slate-700 p-6 rounded-2xl shadow-xl">
             <h3 class="text-base font-black text-amber-500 uppercase tracking-wide mb-4">🎮 Add New Product</h3>
             <form action="{{ route('admin.product.store') }}" method="POST" class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -36,7 +36,7 @@
                     <input type="number" name="stock" required placeholder="e.g., 100" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-sm text-slate-200 focus:outline-none focus:border-amber-500">
                 </div>
                 
-                <!-- 🖼️ RESİM URL ALANI (Yeni Ürün İçin) -->
+                
                 <div class="md:col-span-2">
                     <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Product Image URL</label>
                     <input type="url" name="image" placeholder="https://example.com/game-cover.jpg" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-sm text-slate-200 focus:outline-none focus:border-amber-500">
@@ -54,7 +54,7 @@
             </form>
         </div>
 
-        <!-- 📊 PRODUCTS LIVE LIST & INLINE UPDATE TABLE -->
+        
         <div class="bg-slate-800 border border-slate-700 rounded-2xl shadow-xl overflow-hidden">
             <div class="p-6 border-b border-slate-700">
                 <h3 class="text-lg font-bold text-white">Active Products</h3>
@@ -79,7 +79,7 @@
                             <tr class="hover:bg-slate-700/10 transition-colors">
                                 <td class="px-3 py-4 font-mono text-slate-500 text-xs">#PROD-{{ $product->id }}</td>
                                 
-                                <!-- 📝 INLINE UPDATE FORM FOR EACH PRODUCT -->
+                                
                                 <form action="{{ route('admin.product.update', $product->id) }}" method="POST" class="inline">
                                     @csrf
                                     @method('PUT')
@@ -103,7 +103,7 @@
                                         <input type="number" name="stock" value="{{ $product->stock }}" required class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-200 focus:outline-none focus:border-amber-500 w-16 font-mono">
                                     </td>
                                     
-                                    <!-- 🖼️ SATIR İÇİ RESMİ GÜNCELLEME ALANI -->
+                                    
                                     <td class="px-3 py-4">
                                         <input type="url" name="image" value="{{ $product->image }}" placeholder="Image URL" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-300 focus:outline-none focus:border-amber-500 w-36 font-mono">
                                     </td>

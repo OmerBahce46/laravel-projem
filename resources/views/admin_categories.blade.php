@@ -3,14 +3,14 @@
 @section('admin_content')
     <div class="space-y-8">
         
-        <!-- Üst Bildirim Alanı (Başarı Mesajları İçin) -->
+        
         @if(session('success'))
             <div class="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 p-4 rounded-xl text-sm font-medium">
                 {{ session('success') }}
             </div>
         @endif
 
-        <!-- ➕ ADD NEW CATEGORY FORM -->
+        
         <div class="bg-slate-800 border border-slate-700 p-6 rounded-2xl shadow-xl">
             <h3 class="text-base font-black text-amber-500 uppercase tracking-wide mb-4">📁 Create New Category</h3>
             <form action="{{ route('admin.category.store') }}" method="POST" class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -31,7 +31,7 @@
             </form>
         </div>
 
-        <!-- 📊 CATEGORIES LIVE LIST & UPDATE TABLE -->
+        
         <div class="bg-slate-800 border border-slate-700 rounded-2xl shadow-xl overflow-hidden">
             <div class="p-6 border-b border-slate-700">
                 <h3 class="text-lg font-bold text-white">Active Categories</h3>
@@ -52,7 +52,7 @@
                             <tr class="hover:bg-slate-700/10 transition-colors">
                                 <td class="px-6 py-4 font-mono text-slate-500">#CAT-{{ $category->id }}</td>
                                 
-                                <!-- 📝 GÜNCELLEME FORMU (Satır İçi Inputlar) -->
+                                
                                 <form action="{{ route('admin.category.update', $category->id) }}" method="POST" class="inline">
                                     @csrf
                                     @method('PUT')
@@ -70,7 +70,7 @@
                                         </button>
                                 </form>
                                         
-                                        <!-- 🗑️ SİLME FORMU (İlişkisel Veritabanı Korumalı) -->
+                                        
                                         <form action="{{ route('admin.category.destroy', $category->id) }}" method="POST" onsubmit="return confirm('Bu kategoriyi silerseniz içindeki TÜM ÜRÜNLER de silinecektir reis! Emin misin?');" class="inline">
                                             @csrf
                                             @method('DELETE')
@@ -84,7 +84,7 @@
                             <tr>
                                 <td colspan="4" class="px-6 py-12 text-center text-slate-500">
                                     <span class="text-3xl block mb-2">📁</span>
-                                    Sistemde henüz kategori bulunmuyor reis. Üstteki formdan ilk kategoriyi ekle!
+                                    
                                 </td>
                             </tr>
                         @endforelse

@@ -9,7 +9,7 @@
             </div>
         @endif
 
-        <!-- 📊 ORDERS MANAGEMENT TABLE -->
+        
         <div class="bg-slate-800 border border-slate-700 rounded-2xl shadow-xl overflow-hidden">
             <div class="p-6 border-b border-slate-700">
                 <h3 class="text-lg font-bold text-white">Incoming Customer Orders</h3>
@@ -64,7 +64,7 @@
                             <tr>
                                 <td colspan="5" class="px-6 py-12 text-center text-slate-500">
                                     <span class="text-3xl block mb-2">📦</span>
-                                    Henüz verilmiş bir sipariş bulunmuyor reis.
+                                    
                                 </td>
                             </tr>
                         @endforelse

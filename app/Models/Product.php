@@ -9,7 +9,6 @@ class Product extends Model
 {
     use HasFactory;
 
-    // Formlardan gelen bu alanların veritabanına yazılmasına izin veriyoruz
     protected $fillable = [
         'category_id',
         'name',
@@ -22,7 +21,6 @@ class Product extends Model
         'image'
     ];
 
-    // Ürünün ait olduğu kategoriyi bağlayan ilişkisel veritabanı fonksiyonu
     public function category()
     {
         return $this->belongsTo(Category::class);

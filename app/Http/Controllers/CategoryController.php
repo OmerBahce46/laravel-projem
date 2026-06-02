@@ -7,11 +7,12 @@ use Illuminate\Http\Request;
 
 class CategoryController extends Controller
 {
-    /**
-     * Yeni Kategori Ekleme Motoru
-     */
     public function store(Request $request)
     {
+        if (!auth()->check() || auth()->user()->email !== 'admin@test.com') {
+            abort(403, 'Unauthorized action.');
+        }
+
         $request->validate([
             'name' => 'required|string|max:255',
         ]);
@@ -21,14 +22,15 @@ class CategoryController extends Controller
             'keywords' => $request->keywords,
         ]);
 
-        return back()->with('success', 'Kategori başarıyla eklendi.');
+        return back()->with('success', 'Category added successfully!');
     }
 
-    /**
-     * 🔥 YENİ: Kategori Güncelleme Motoru
-     */
     public function update(Request $request, $id)
     {
+        if (!auth()->check() || auth()->user()->email !== 'admin@test.com') {
+            abort(403, 'Unauthorized action.');
+        }
+
         $request->validate([
             'name' => 'required|string|max:255',
         ]);
@@ -39,22 +41,20 @@ class CategoryController extends Controller
             'keywords' => $request->keywords,
         ]);
 
-        return back()->with('success', 'Kategori başarıyla güncellendi.');
+        return back()->with('success', 'Category updated successfully!');
     }
 
-    /**
-     * 🔥 YENİ: Kategori Silme Motoru
-     */
     public function destroy($id)
     {
+        if (!auth()->check() || auth()->user()->email !== 'admin@test.com') {
+            abort(403, 'Unauthorized action.');
+        }
+
         $category = Category::findOrFail($id);
         
-        // İlişkisel veritabanı güvenliği: Kategori silindiğinde hoca sistemde hata görmesin diye
-        // bu kategoriye bağlı olan tüm alt ürünleri (oyunları) otomatik olarak temizliyoruz.
         $category->products()->delete();
-        
         $category->delete();
 
-        return back()->with('success', 'Kategori ve kategoriye ait tüm ürünler başarıyla silindi.');
+        return back()->with('success', 'Category and its related products deleted successfully!');
     }
 }

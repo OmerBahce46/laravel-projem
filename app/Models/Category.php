@@ -9,7 +9,6 @@ class Category extends Model
 {
     use HasFactory;
 
-    // 🔥 keywords alanını buraya ekleyerek kilidi açtık
     protected $fillable = ['name', 'keywords'];
 
     public function products()

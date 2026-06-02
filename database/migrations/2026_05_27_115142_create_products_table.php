@@ -6,9 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
+    
     public function up(): void
     {
         Schema::create('products', function (Blueprint $table) {
@@ -19,16 +17,14 @@ return new class extends Migration
             $table->text('description')->nullable();
             $table->decimal('price', 8, 2);
             $table->integer('stock');
-            $table->integer('discount')->default(0); // İndirim yüzdesi (Örn: 10)
-            $table->string('status')->default('Active'); // Active veya Passive
+            $table->integer('discount')->default(0); 
+            $table->string('status')->default('Active'); 
             $table->text('image')->nullable();
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
+    
     public function down(): void
     {
         Schema::dropIfExists('products');

@@ -8,7 +8,6 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // Eğer veritabanında geçmişten kalma kör bir orders tablosu varsa önce onu uçuruyoruz
         Schema::dropIfExists('orders');
         Schema::dropIfExists('order_items');
 
@@ -17,11 +16,10 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
             $table->decimal('total_price', 10, 2);
-            $table->string('status')->default('Pending'); // Pending, Shipped, Completed, Canceled
+            $table->string('status')->default('Pending'); 
             $table->timestamps();
         });
 
-        // 2. Sipariş Detay Tablosu (Order Items)
         Schema::create('order_items', function (Blueprint $table) {
             $table->id();
             $table->foreignId('order_id')->constrained()->onDelete('cascade');

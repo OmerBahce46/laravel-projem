@@ -3,7 +3,7 @@
 @section('admin_content')
     <div class="space-y-8">
         
-        <!-- 📊 USERS MANAGEMENT TABLE -->
+        
         <div class="bg-slate-800 border border-slate-700 rounded-2xl shadow-xl overflow-hidden">
             <div class="p-6 border-b border-slate-700">
                 <h3 class="text-lg font-bold text-white">Registered System Users</h3>

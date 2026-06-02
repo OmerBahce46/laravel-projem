@@ -4,11 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\Order;
+use App\Models\OrderItem;
 use Illuminate\Http\Request;
 
 class CartController extends Controller
 {
-    // Sepet Sayfasını Göster
     public function index()
     {
         $cart = session()->get('cart', []);
@@ -19,17 +19,14 @@ class CartController extends Controller
         return view('cart', compact('cart', 'total'));
     }
 
-    // Sepete Ürün Ekle
     public function add($id)
     {
         $product = Product::findOrFail($id);
         $cart = session()->get('cart', []);
 
-        // Eğer ürün sepette zaten varsa miktarını artır
         if(isset($cart[$id])) {
             $cart[$id]['quantity']++;
         } else {
-            // Yoksa yeni ekle
             $cart[$id] = [
                 "name" => $product->name,
                 "quantity" => 1,
@@ -39,10 +36,9 @@ class CartController extends Controller
         }
 
         session()->put('cart', $cart);
-        return redirect()->back()->with('success', 'Ürün sepete eklendi!');
+        return redirect()->back()->with('success', 'Product added to cart successfully!');
     }
 
-    // Sepetten Ürün Sil
     public function remove($id)
     {
         $cart = session()->get('cart', []);
@@ -52,56 +48,48 @@ class CartController extends Controller
             session()->put('cart', $cart);
         }
 
-        return redirect()->back()->with('success', 'Ürün sepetten kaldırıldı!');
+        return redirect()->back()->with('success', 'Product removed from cart successfully!');
     }
-    // Alışverişi Tamamla (Sipariş Oluştur)
+    
     public function checkout()
     {
-        // 1. Sepet boş mu kontrol et
         $cart = session()->get('cart', []);
         if (empty($cart)) {
-            return redirect()->route('cart.index')->with('error', 'Sepetiniz boş olduğu için sipariş oluşturulamadı.');
+            return redirect()->route('cart.index')->with('error', 'Your cart is empty. Order could not be created.');
         }
 
-        // 2. Giriş yapılmış mı kontrol et (Sipariş için kullanıcı şart)
         if (!auth()->check()) {
-            return redirect()->route('login')->with('error', 'Sipariş vermek için lütfen önce giriş yapın.');
+            return redirect()->route('login')->with('error', 'Please log in first to place an order.');
         }
 
-        // 3. Toplam tutarı hesapla
         $totalPrice = 0;
         foreach ($cart as $item) {
             $totalPrice += $item['price'] * $item['quantity'];
         }
 
-        // 4. Ana Sipariş Kaydını Oluştur (Orders Tablosu)
-        $order = \App\Models\Order::create([
+        $order = Order::create([
             'user_id' => auth()->id(),
             'total_price' => $totalPrice,
-            'status' => 'Pending', // İlk aşamada onay bekliyor
+            'status' => 'Pending', 
         ]);
 
-        // 5. Sepetteki Ürünleri Tek Tek Sipariş Detayına Ekle ve Stok Düş
         foreach ($cart as $id => $item) {
-            // Sipariş detay tablosuna yaz
-            \App\Models\OrderItem::create([
+            OrderItem::create([
                 'order_id' => $order->id,
                 'product_id' => $id,
                 'quantity' => $item['quantity'],
                 'price' => $item['price'],
             ]);
 
-            // Ürünün stok adedini canlı olarak düşür
-            $product = \App\Models\Product::find($id);
+            $product = Product::find($id);
             if ($product) {
                 $product->stock = max(0, $product->stock - $item['quantity']);
                 $product->save();
             }
         }
 
-        // 6. Sepeti tamamen temizle ve müşteriyi sevinçle ana sayfaya fırlat
         session()->forget('cart');
 
-        return redirect()->route('home')->with('success', 'Siparişiniz başarıyla alındı! Kodlarınız kısa süre içinde teslim edilecektir.');
+        return redirect()->to('/')->with('success', 'Your order has been successfully received! Your codes will be delivered shortly.');
     }
 }
