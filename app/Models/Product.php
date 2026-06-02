@@ -2,17 +2,25 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Product extends Model
 {
-    protected $fillable = ['category_id', 'name', 'price', 'stock'];
+    use HasFactory;
 
-    /**
-     * Her ürün sadece bir kategoriye aittir.
-     */
-    public function category(): BelongsTo
+    // Formlardan gelen bu alanların veritabanına yazılmasına izin veriyoruz
+    protected $fillable = [
+        'category_id',
+        'name',
+        'description',
+        'price',
+        'stock',
+        'image'
+    ];
+
+    // Ürünün ait olduğu kategoriyi bağlayan ilişkisel veritabanı fonksiyonu
+    public function category()
     {
         return $this->belongsTo(Category::class);
     }
