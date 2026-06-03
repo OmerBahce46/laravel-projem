@@ -26,3 +26,28 @@ A modern, secure, and professional E-Commerce platform built with **Laravel 12**
 * **Full English Localization:** Clean, enterprise-grade English naming conventions across all models, views, controllers, and notifications.
 
 ## 🚀 Installation & Local Setup
+To run this project locally on your machine, follow these step-by-step instructions:
+
+1. Clone the Repository:
+git clone [Your-GitHub-Repository-Link]
+cd LaravelProject
+
+2. Install Dependencies:
+composer install
+
+3. Environment Setup:
+* Copy the .env.example file and rename it to .env
+* Generate the application secure key:
+php artisan key:generate
+
+4. Database Migration & Seeding:
+* Run the fresh migration with seeders to load all the sample categories and products equipped with valid image URLs:
+php artisan migrate:fresh --seed
+
+5. Launch the Local Server:
+php artisan serve
+
+* Open your browser and navigate to: [http://127.0.0.1:8000](http://127.0.0.1:8000)
+
+---
+This project is submitted as an academic software engineering assignment.
